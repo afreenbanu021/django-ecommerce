@@ -1,0 +1,49 @@
+{% extends 'index.html' %}
+{% block title %}
+  {{ category.name }} - Mywebsite
+{% endblock %}
+{% block content %}
+  <div class="row">
+    <div class="container">
+      <div class="row text-center category-products">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+              <a href="{% url 'index' %}">Home</a>
+            </li>
+            <li class="breadcrumb-item active">{{ category.name }}</li>
+          </ol>
+        </nav>
+        <div class="col-12">
+          <h3>{{ category.name }}</h3>
+        </div>
+        {% if products %}
+          {% for product in products %}
+            <div class="col-lg-3 col-md-4 col-xs-6">
+              <a href="{% url 'product_detail' product.category.slug product.slug %}">
+                <figure class="img-responsive figure category-detail">
+                  {% comment %} <span class="discount-badge">30% off</span> {% endcomment %}
+                  {% comment %} <span class="favorite-icon"><img src="{% static 'myapp/images/heart.png' %}" class="img-fluid" alt="like Icon" /></span> {% endcomment %}
+                  <img src="{{ product.image.url }}" class="figure-img img-fluid rounded" alt="{{ product.name }}" />
+                  <a href="{% url 'product_detail' product.category.slug product.slug %}" class="Quick">Quick View</a>
+                  <figcaption class="figure-caption">
+                    <div>
+                      <h5 class="truncate">{{ product.name }}</h5>
+                    </div>
+                    <span>{{ product.vendor }}</span>
+                    <span>★★★★☆ (4)</span>
+                    <p>AED{{ product.price }}</p>
+                    <p class="old">AED{{ product.original_price }}</p>
+                    <span class="discount">(incl.VAT)</span>
+                  </figcaption>
+                </figure>
+              </a>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p style="font-size: 50px;color: #000;">no products available</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

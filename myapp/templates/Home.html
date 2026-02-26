@@ -1,0 +1,280 @@
+{% extends 'index.html' %}
+{% load static %}
+{% block title %}
+  Home - MyWebsite
+{% endblock %}
+
+{% block content %}
+  {% include 'layout/side.html' %}
+  <div class="row featured_product">
+    <div class="container">
+      <div class="row">
+        <div class="col-12 text-center">
+          <h2 class="section_title left-align">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles h-7 w-7 text-primary">
+              <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path>
+              <path d="M20 3v4"></path>
+              <path d="M22 5h-4"></path>
+              <path d="M4 17v2"></path>
+              <path d="M5 18H3"></path>
+            </svg>Featured Products
+          </h2>
+        </div>
+        <div class="swiper mySwiper text-center">
+          <div class="swiper-wrapper">
+            {% for product in products %}
+              <div class="swiper-slide">
+                <div class="col-3 product">
+                  <a href="{% url 'product_detail' product.category.slug product.slug %}">
+                    <figure class="img-responsive figure">
+                      {% comment %} <span class="discount-badge">{{ product.offer_price }}</span> {% endcomment %}
+                      <span class="favorite-icon"><img src="{% static 'myapp/images/heart.png' %}" class="img-fluid" alt="like Icon" /></span>
+                      <img src="{{ product.image.url }}" class="figure-img img-fluid rounded" alt="Product 1" />
+                      <a href="{% url 'product_detail' product.category.slug product.slug %}" class="Quick"><img src="{% static 'myapp/images/shopping-bag (1).png' %}" class="img-fluid quick-view" alt="Quick View" />quick-view</a>
+                      <figcaption class="figure-caption">
+                        <h5>{{ product.name }}</h5>
+                        <span>★★★★☆ (4)</span>
+                        <p>AED{{ product.price }}</p>
+                        <p class="old">AED{{ product.original_price }}</p>
+                        <span class="discount">(incl.VAT)</span>
+                      </figcaption>
+                    </figure>
+                  </a>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+          {% comment %} <div class="swiper-pagination"></div> {% endcomment %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="container">
+      <div class="row Category">
+        <div class="col-12 text-center">
+          <h3>Shop by Category</h3>
+        </div>
+        {% for category in categories %}
+          <div class="col-lg-3 col-md-4">
+            <a href="{% url 'product_list' category.slug %}">
+              <figure class="img-responsive figure Category-item">
+                <a href="#"><img src="{% static 'myapp/images/c1.png' %}" class="figure-img img-fluid rounded" alt="Category 1" /></a>
+                <div class="overlay"></div>
+                <figcaption class="Category-caption">
+                  <h5>{{ category.name }}</h5>
+                  <span>{{ category.products.count }} Products</span>
+                  <a href="{% url 'product_list' category.slug %}">Shop Now <img src="{% static 'myapp/images/right-arrow.png' %}" class="img-fluid arrow-right" alt="Arrow Icon" /></a>
+                </figcaption>
+              </figure>
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="row featured_product">
+      <div class="container">
+        <div class="row">
+          <div class="col-12 text-center">
+            <h2 class="section_title left-align">Special Offers</h2>
+          </div>
+          <div class="swiper mySwiper text-center">
+            <div class="swiper-wrapper">
+              {% for product in products %}
+                {% if product.is_special_offer %}
+                  <div class="swiper-slide">
+                    <div class="col-3 product">
+                      <a href="{% url 'product_detail' product.category.slug product.slug %}">
+                        <figure class="img-responsive figure">
+                          <span class="special-offer">Special Offer</span>
+                          <span class="special-badge">{{ product.offer_percentage }}% off</span>
+                          <span class="favorite-icon"><img src="{% static 'myapp/images/heart.png' %}" class="img-fluid" alt="like Icon" /></span>
+                          <img src="{{ product.image.url }}" class="figure-img img-fluid rounded" alt="Product 1" />
+                          <a href="{% url 'product_detail' product.category.slug product.slug %}" class="Quick"><img src="{% static 'myapp/images/shopping-bag (1).png' %}" class="img-fluid quick-view" alt="Quick View" />quick-view</a>
+                          <figcaption class="figure-caption">
+                            <h5>{{ product.name }}</h5>
+                            <span>★★★★☆ (4)</span>
+                            <p>AED{{ product.discounted_price }}</p>
+                            <p class="old">AED{{ product.price }}</p>
+                            <span class="discount">(incl.VAT)</span>
+                          </figcaption>
+                        </figure>
+                      </a>
+                    </div>
+                  </div>
+                {% endif %}
+              {% endfor %}
+            </div>
+            {% comment %} <div class="swiper-pagination"></div> {% endcomment %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row product-premium">
+      <div class="container">
+        <div class="row newsletter text-center">
+          <div class="col-12 premium">
+            <img src="{% static 'myapp/images/back1.png' %}" class="img-fluid premium" alt="Newsletter Icon" />
+            <div class="overlay"></div>
+            <h3>Premium Beauty Collection</h3>
+            <span>Discover luxury cosmetics at unbeatable prices</span>
+            <a href="" class="shop_now">Shop Now</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row makeup">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-6 col-md-12 col-xs-12 makeup-left">
+            <a href="#">
+              <img src="{% static 'myapp/images/pro-2.png' %}" class="img-fluid img-responsive" alt="Makeup Left" />
+              <div class="overlay"></div>
+              <h5>Summer Makeup Collection</h5>
+              <span>Explore vibrant colors for a radiant look</span>
+              <a href="#" class="shop_now">Shop Now</a>
+            </a>
+          </div>
+          <div class="col-lg-6 col-md-12 col-xs-12 makeup-right">
+            <a href="#">
+              <img src="{% static 'myapp/images/pro1.png' %}" style="height: 100%;" class="img-fluid img-responsive" alt="Makeup Right" />
+              <div class="overlay"></div>
+              <h5>Fragrance Paradise</h5>
+              <span>Find your signature scent</span>
+              <a href="#" class="shop_now">Shop Now</a>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row featured_product product-popular">
+    <div class="container">
+      <div class="row">
+        <div class="col-12 text-center">
+          <h2 class="section_title left-align">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trending-up h-7 w-7 text-primary">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+              <polyline points="16 7 22 7 22 13"></polyline>
+            </svg>Popular Products
+          </h2>
+        </div>
+        <div class="swiper mySwiper text-center">
+          <div class="swiper-wrapper">
+            {% for product in products %}
+              {% if product.trending %}
+                <div class="swiper-slide">
+                  <div class="col-3 product">
+                    <a href="{% url 'product_detail' product.category.slug product.slug %}">
+                      <figure class="img-responsive figure">
+                        <span class="special-offer">Popular</span>
+                        {% if product.offer_percentage %}
+                          <span class="special-badge">{{ product.offer_percentage }}% off</span>
+                        {% else %}
+                          <span class="special-badge" style="display: none;">{{ product.offer_percentage }}% off</span>
+                        {% endif %}
+                        <span class="favorite-icon"><img src="{% static 'myapp/images/heart.png' %}" class="img-fluid" alt="like Icon" /></span>
+                        <img src="{{ product.image.url }}" class="figure-img img-fluid rounded" alt="Product 1" />
+                        <a href="#" class="Quick"><img src="{% static 'myapp/images/shopping-bag (1).png' %}" class="img-fluid quick-view" alt="Quick View" />quick-view</a>
+                        <figcaption class="figure-caption">
+                          <h5>{{ product.name }}</h5>
+                          <span>★★★★☆ (4)</span>
+                          <p>{{ product.price }}</p>
+                          <p class="old">{{ product.discounted_price }}</p>
+                          <span class="discount">(incl.VAT)</span>
+                        </figcaption>
+                      </figure>
+                    </a>
+                  </div>
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+          {% comment %} <div class="swiper-pagination"></div> {% endcomment %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row Arrivals">
+    <div class="container">
+      <div class="row text-center">
+        <h3>New Arrivals</h3>
+        <div class="col-lg-3 col-md-4 col-xs-6 arrival-products">
+          <a href="#"><img src="{% static 'myapp/images/a1.webp' %}" class="img-fluid img-responsive" alt="New Arrival 1" /></a>
+        </div>
+        <div class="col-lg-3 col-md-4 col-xs-6 arrival-products">
+          <a href="#"><img src="{% static 'myapp/images/a2.png' %}" class="img-fluid img-responsive" alt="New Arrival 1" /></a>
+        </div>
+        <div class="col-lg-3 col-md-4 col-xs-6 arrival-products">
+          <a href="#"><img src="{% static 'myapp/images/a3.png' %}" class="img-fluid img-responsive" alt="New Arrival 1" /></a>
+        </div>
+        <div class="col-lg-3 col-md-4 col-xs-6 arrival-products">
+          <a href="#"><img src="{% static 'myapp/images/a4.png' %}" class="img-fluid img-responsive" alt="New Arrival 1" /></a>
+        </div>
+        <div class="col-lg-3 col-md-4 col-xs-6 arrival-products">
+          <a href="#"><img src="{% static 'myapp/images/a5.png' %}" class="img-fluid img-responsive" alt="New Arrival 1" /></a>
+        </div>
+        <div class="col-lg-3 col-md-4 col-xs-6 arrival-products">
+          <a href="#"><img src="{% static 'myapp/images/a6.png' %}" class="img-fluid img-responsive" alt="New Arrival 1" /></a>
+        </div>
+        <div class="col-lg-3 col-md-4 col-xs-6 arrival-products">
+          <a href="#"><img src="{% static 'myapp/images/a7.png' %}" class="img-fluid img-responsive" alt="New Arrival 1" /></a>
+        </div>
+        <div class="col-lg-3 col-md-4 col-xs-6 arrival-products">
+          <a href="#"><img src="{% static 'myapp/images/a8.webp' %}" class="img-fluid img-responsive" alt="New Arrival 1" /></a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="container">
+      <div class="row text-center">
+        <div class="col-lg-3 col-md-6 col-xs-6">
+          <div class="card">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-gift h-6 w-6 text-primary">
+              <rect x="3" y="8" width="18" height="4" rx="1"></rect>
+              <path d="M12 8v13"></path>
+              <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"></path>
+              <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"></path>
+            </svg>
+            <h5>100% Authentic</h5>
+            <span>Genuine products guaranteed</span>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6 col-xs-6">
+          <div class="card">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trending-up h-6 w-6 text-primary">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+              <polyline points="16 7 22 7 22 13"></polyline>
+            </svg>
+            <h5>Free Shipping</h5>
+            <span>On orders over 100 AED</span>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6 col-xs-6">
+          <div class="card">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clock h-6 w-6 text-primary">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <h5>Fast Delivery</h5>
+            <span>1-3 days across UAE</span>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6 col-xs-6">
+          <div class="card">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles h-6 w-6 text-primary">
+              <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path>
+              <path d="M20 3v4"></path>
+              <path d="M22 5h-4"></path>
+              <path d="M4 17v2"></path>
+              <path d="M5 18H3"></path>
+            </svg>
+            <h5>COD Available</h5>
+            <span>Cash on Delivery option</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

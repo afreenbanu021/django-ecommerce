@@ -1,0 +1,161 @@
+{% extends 'index.html' %}
+{% block title %}
+  {{ product.name }}- Mywebsite
+{% endblock %}
+{% block content %}
+  <div class="row product-detail1 text-center">
+    <div class="container">
+      <div class="row">
+        <div class="col-12">
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+              <li class="breadcrumb-item">
+                <a href="{% url 'index' %}">Home</a>
+              </li>
+              <li class="breadcrumb-item">
+                <a href="{% url 'product_list' product.category.slug %}">{{ product.category.name }}</a>
+              </li>
+              <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+            </ol>
+          </nav>
+        </div>
+        <div class="col-lg-6 col-md-6 col-xs-12">
+          <img src="{{ product.image.url }}" class="img-fluid" />
+        </div>
+        <div class="col-lg-6 col-md-6 col-xs-12 product_des">
+          <h3>{{ product.name }}</h3>
+          <h6>{{ product.vendor }}</h6>
+          <div class="col-12">
+            {% if product.is_special_offer %}
+              <p style="color: #d91a72; font-size: 25px; width: 160px;float: left;font-weight: 900;">Price: {{ product.discounted_price }}</p>
+            {% else %}
+              <p style="color: #d91a72; font-size: 25px;width: 160px;float: left;font-weight: 900;">Price: {{ product.price }}</p>
+            {% endif %}
+            {% if product.original_price %}
+              <p style="color: #000;font-size: 15px;width: 120px;float: left;margin: 0;line-height: 41px;">
+                <s>Price: {{ product.original_price }}</s>
+              </p>
+            {% endif %}
+          </div>
+
+          <div style="width: 100%;float: left;">
+            <p style="width: 100%;float: left;">Description: {{ product.description }}</p>
+          </div>
+          {% if product.quantity > 0 %}
+            <input type="hidden" value="{{ product.slug }}" id="slug" />
+            {% csrf_token %}
+            <div class="input-group" style="width:150px;float: left;">
+              <button class="input-group-text bg-success text-light" id="btn-minus"><i class="fa-solid fa-minus"></i></button>
+              <input type="text" name="qty" id="txtqty" value="1" class="form-control text-center" />
+              <button class="input-group-text bg-success text-light" id="btn-plus"><i class="fa-solid fa-plus"></i></button>
+            </div>
+            <button type="button" style="opacity: 1;position: relative;bottom: 0;" id="btcart" class="Quick"><i class="fa-solid fa-cart-arrow-down"></i> Add To Cart</button>
+          {% else %}
+            <div class="col-12">
+              <a href="#" class="Quick" style="opacity: 1;position: relative;bottom: 0;background-color: green;border-color: green;"><i class="fa-solid fa-minus"></i> Out Of Stock</a>
+            </div>
+          {% endif %}
+          <button class="wishlist-btn" data-id="{{ product.id }}"><i class="fa fa-heart"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', function (event) {
+      const btnminus = document.getElementById('btn-minus')
+      const txtqty = document.getElementById('txtqty')
+      const btnplus = document.getElementById('btn-plus')
+      const slugInput = document.getElementById('slug')
+      const tkn = document.querySelector('[name="csrfmiddlewaretoken"]').value
+      const btcart = document.getElementById('btcart')
+      btnplus.addEventListener('click', function () {
+        let qty = parseInt(txtqty.value, 10)
+        qty = isNaN(qty) ? 0 : qty
+        //console.log(qty)
+        if (qty < 10) {
+          qty++
+          txtqty.value = qty
+        }
+      })
+      btnminus.addEventListener('click', function () {
+        let qty = parseInt(txtqty.value, 10)
+        qty = isNaN(qty) ? 0 : qty
+        //console.log(qty)
+        if (qty > 1) {
+          qty--
+          txtqty.value = qty
+        }
+      })
+      btcart.addEventListener('click', function (e) {
+        e.preventDefault()
+        btcart.disabled = true
+        let qty = parseInt(txtqty.value, 10)
+        qty = isNaN(qty) ? 0 : qty
+        if (qty > 0) {
+          const postobj = {
+            quantity: qty,
+            slug: slugInput.value
+          }
+          //console.log(postobj)
+          fetch('/addtocart/', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+              Accept: 'application/json',
+              'X-Requested-With': 'XMLHttpRequest',
+              'X-CSRFToken': tkn
+            },
+            body: JSON.stringify(postobj)
+          })
+            .then((response) => response.json())
+    
+            .then((data) => {
+              if (data.status === 'success') {
+                alert(`${data.message} (${data.qty})`)
+              } else {
+                alert('error' + data.message)
+              }
+            })
+            .catch((error) => console.error('fetch error:', error))
+        } else {
+          alert('please enter the quantity  of product')
+        }
+      })
+    })
+    document.querySelectorAll('.wishlist-btn').forEach((button) => {
+      button.addEventListener('click', function () {
+        productId = this.dataset.id
+        function getCookie(name) {
+          let cookieValue = null
+          if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';')
+            for (let cookie of cookies) {
+              cookie = cookie.trim()
+              if (cookie.startsWith(name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1))
+                break
+              }
+            }
+          }
+          return cookieValue
+        }
+        fetch(`/wishlist/toggle/${productId}/`, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'X-Requested-With': 'XMLHttpRequest'
+          }
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            if (data.status === 'added') {
+              this.style.color = 'red'
+            } else {
+              this.style.color = 'gray'
+            }
+          })
+      })
+    })
+  </script>
+{% endblock %}

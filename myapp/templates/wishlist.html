@@ -1,0 +1,64 @@
+{% extends 'index.html' %}
+{% block title %}
+  Fav-Items
+{% endblock %}
+{% block content %}
+  <div class="row text-center cart">
+    <div class="container">
+      <div class="row">
+        <h3 style="color:#d91a72;font-size: 30px;margin-top: 20px;">Fav-Items</h3>
+        {% if items %}
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Image</th>
+                <th>Price</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in items %}
+                <tr style="padding: 20px;" class="cart-table">
+                  <td style="text-align: left;padding-left: 30px;">{{ item.product.name }}</td>
+                  <td>
+                    <img src="{{ item.product.image.url }}" style="width: 100px;height: 100px;" alt="{{ item.product.name }}" />
+                  </td>
+                  <td>{{ item.product.price }}</td>               
+                  <td>
+                    <button onclick="if (confirm ('Are u Sure? to remove')) { removeItem('{{ item.id }}'); }" class="btn btn-danger btn-sm">Remove</button>
+                  </td>
+                </tr>                
+              {% endfor %}    
+            </tbody>
+          </table>
+        {% else %}
+          <h5 style="font-size: 40px; margin: 50px 0;">No Favourite Items Available</h5>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <script>
+
+    function removeItem(cart_id) {
+      fetch("{% url 'remove_Fav' %}", {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': '{{csrf_token}}',
+          'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: JSON.stringify({
+          cart_id: cart_id
+        })
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status === 'removed') {
+            location.reload()
+          }
+        })
+        .catch((err) => console.log(err))
+    }
+  </script>
+{% endblock %}

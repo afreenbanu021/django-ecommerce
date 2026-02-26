@@ -1,0 +1,30 @@
+{% extends 'index.html' %}
+{% block title %}
+  login-page
+{% endblock %}
+{% block content %}
+  <div class="row">
+    <div class="container">
+      <div class="row user-form">
+        <div class="col-12 register_form">
+          {% include 'message.html' %}
+          <h4>Login</h4>
+          <form method="post">
+            {% csrf_token %}
+            <div class="col-12 mb-4">
+              <label class="form-label" style="text-align: left!important;">user name</label>
+              <input type="text" id="username" name="username" class="form-control" />
+            </div>
+            <div class="col-12 mb-4">
+              <label class="form-label" style="text-align: left!important;">password</label>
+              <input type="password" id="password" name="password" class="form-control" />
+            </div>
+            <div class="col-12 mb-4">
+              <button type="submit" class="btn btn-primary" style="width: 100%;text-transform: capitalize;background-color: #d91a72;border-color: #d91a72;">login</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}

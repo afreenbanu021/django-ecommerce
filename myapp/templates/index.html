@@ -1,0 +1,255 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>
+      {% block title %}
+        Mywebsite
+      {% endblock %}
+    </title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="This is a sample Django application." />
+    <meta name="author" content="Your Name" />
+    <meta name="keywords" content="Django, Python, Web Development" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" type="text/css" href="{% static 'style/style.css' %}" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  </head>
+  <body>
+    <div class="container-fluid">
+      <header class="row header-menu">
+        <div class="container">
+          <div class="row">
+            <div class="col-lg-4 col-md-12 logo">
+              <a href="{% url 'index' %}"><img src="{% static 'myapp/images/logo.png' %}" class="img-fluid" alt="Logo" /></a>
+            </div>
+            <div class="col-lg-4 col-md-12 search">
+              <img src="{% static 'myapp/images/search.png' %}" class="img-fluid search-icon" alt="Search Icon" />
+              <input type="search" placeholder="search your product" name="product" class="search-bar" />
+            </div>
+            <div class="col-lg-4 col-md-12 action">
+              <ul>
+                <li>
+                  <a href="{% url 'wishlist' %}" style="color: #000;font-size: 15px;">
+                    <i class="fa-regular fa-heart"></i><span style="width: 100%;float: left;position: relative;">
+                      fav{% if request.user.is_authenticated %}
+                        <span id="fav-count" class="badge bg-danger">{{ favourite_count|default:0 }}</span>
+                      {% endif %}
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a href="{% url 'cart' %}" style="color: #000;font-size: 15px;">
+                    <i class="fa-solid fa-cart-arrow-down"></i><span style="width: 100%;float: left;position: relative;">
+                      cart{% if request.user.is_authenticated %}
+                        <span id="cart-count" class="badge bg-danger">{{ cart_count|default:0 }}</span>
+                      {% endif %}
+                    </span>
+                  </a>
+                </li>
+                {% if request.user.is_authenticated %}
+                  <li>
+                    <a href="{% url 'register' %}" style="color: #000;font-size: 15px;"><i class="fa-solid fa-users"></i><span class="loginname" style="width: 100%;float: left;">{{ request.user|linebreaksbr }}</span></a>
+                  </li>
+                  <li>
+                    <a href="{% url 'logout' %}" style="color: #000;font-size: 15px;"><i class="fa-solid fa-arrow-right-from-bracket"></i><span style="width: 100%;float: left;">Logout</span></a>
+                  </li>
+                {% else %}
+                  <li>
+                    <a href="{% url 'register' %}" style="color: #000;font-size: 15px;"><i class="fa-regular fa-registered" style="color: #000;font-size: 20px;"></i><span style="width: 100%;float: left;">Register</span></a>
+                  </li>
+                  <li>
+                    <a href="{% url 'login' %}" style="color: #000;font-size: 15px;"><i class="fa-solid fa-user" style="color: #000;"></i><span style="width: 100%;float: left;">Login</span></a>
+                  </li>
+                {% endif %}
+              </ul>
+            </div>
+            <div class="col-lg-12 col-md-12 col-xs-12 navbar text-center menu">
+              <button class="menu-btn" onclick="toggleMenu()">☰</button>
+
+              <div id="mobileMenu" class="menu2">
+                <ul>
+                  {% for category in categories %}
+                    <li>
+                      <a href="{% url 'product_list' category.slug %}">{{ category.name }}</a>
+                    </li>
+                  {% endfor %}
+                  <li>
+                    <a href="#" style="color: #d91a72;">Sale <img src="{% static 'myapp/images/fire.png' %}" class="img-fluid" alt="Sale Icon" /></a>
+                  </li>
+                </ul>
+              </div>
+              <ul class="mobile-menu">
+                {% for category in categories %}
+                  <li>
+                    <a href="{% url 'product_list' category.slug %}">{{ category.name }}</a>
+                  </li>
+                {% endfor %}
+                <li>
+                  <a href="#" style="color: #d91a72;">Sale <img src="{% static 'myapp/images/fire.png' %}" class="img-fluid" alt="Sale Icon" /></a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {% block content %}
+
+      {% endblock %}
+      <footer class="row footer">
+        <div class="container">
+          <div class="row text-center">
+            <div class="col-12 subscribe">
+              <h5>Get Exclusive Beauty Deals</h5>
+              <span>Subscribe to our newsletter for UAE-exclusive offers and beauty tips</span>
+              <div class="col-12">
+                <input type="email" placeholder="Enter your email address" />
+                <button type="submit" class="subscribe-button">Subscribe</button>
+              </div>
+            </div>
+            <div class="col-md-3 col=lg-3 col-xs-12 shop-footer">
+              <h5>Shop</h5>
+              <ul>
+                <li>
+                  <a href="#">Makeup</a>
+                </li>
+                <li>
+                  <a href="#">Skincare</a>
+                </li>
+                <li>
+                  <a href="#">Fragrance</a>
+                </li>
+                <li>
+                  <a href="#">Haircare</a>
+                </li>
+                <li>
+                  <a href="#">Brands A-Z</a>
+                </li>
+              </ul>
+            </div>
+
+            <div class="col-md-3 col=lg-3 col-xs-12 shop-footer">
+              <h5>Support</h5>
+              <ul>
+                <li>
+                  <a href="#">Contact Us</a>
+                </li>
+                <li>
+                  <a href="#">Track Order</a>
+                </li>
+                <li>
+                  <a href="#">FAQs</a>
+                </li>
+                <li>
+                  <a href="#">Shipping Info</a>
+                </li>
+                <li>
+                  <a href="#">Returns & Refunds</a>
+                </li>
+              </ul>
+            </div>
+            <div class="col-md-3 col=lg-3 col-xs-12 shop-footer">
+              <h5>Policies</h5>
+              <ul>
+                <li>
+                  <a href="#">Privacy Policy</a>
+                </li>
+                <li>
+                  <a href="#">Terms of Service</a>
+                </li>
+                <li>
+                  <a href="#">Authenticity Guarantee</a>
+                </li>
+                <li>
+                  <a href="#">Halal Certification</a>
+                </li>
+              </ul>
+            </div>
+            <div class="col-md-3 col=lg-3 col-xs-12 shop-footer">
+              <h5>Contact</h5>
+              <ul>
+                <li>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-map-pin h-5 w-5 text-primary flex-shrink-0 mt-0.5">
+                    <path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                  <span>Dubai, United Arab Emirates</span>
+                </li>
+                <li>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone h-5 w-5 text-primary flex-shrink-0">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                  </svg>
+                  <span>+971 (0) 4 XXX XXXX</span>
+                </li>
+                <li>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mail h-5 w-5 text-primary flex-shrink-0">
+                    <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                  </svg>
+                  <span>hello@elisshbeauty.ae</span>
+                </li>
+              </ul>
+            </div>
+            <div class="col-12 social-media">
+              <div class="col-lg-6 col-md-6 col-xs-12 social">
+                <ul>
+                  <li>
+                    <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                  </li>
+                  <li>
+                    <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+                  </li>
+                  <li>
+                    <a href="#"><i class="fa-brands fa-twitter"></i></a>
+                  </li>
+                  <li>
+                    <a href="#"><i class="fa-brands fa-youtube"></i></a>
+                  </li>
+                </ul>
+              </div>
+              <div class="col-lg-6 col-md-6 col-xs-12 delivery-details">
+                <span>🔒 Secure Payment</span><span>✓ 100% Authentic</span><span>🚚 Free Shipping 100+ AED</span><span>💳 Cash on Delivery</span>
+              </div>
+            </div>
+            <div class="col-12"></div>
+            <span class="copyright">© 2024 Elissh Beauty. All rights reserved.</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@10/swiper-bundle.min.js"></script>
+    <script>
+      const swiper = new Swiper('.mySwiper', {
+        slidesPerView: 4, // 3 products visible
+        spaceBetween: 20, // spacing between products
+        loop: true, // infinite loop like Amazon
+        autoplay: {
+          delay: 3000, // auto slide every 3 sec
+          disableOnInteraction: false
+        },
+        pagination: {
+          el: '.swiper-pagination',
+          clickable: true
+        },
+        breakpoints: {
+          // responsive
+          0: { slidesPerView: 1 },
+          576: { slidesPerView: 2 },
+          768: { slidesPerView: 3 },
+          1024: { slidesPerView: 4 }
+        }
+      })
+      function toggleMenu() {
+        var menu = document.getElementById('mobileMenu')
+        menu.style.display = menu.style.display === 'block' ? 'none' : 'block'
+      }
+    </script>
+  </body>
+</html>
